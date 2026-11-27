@@ -1,0 +1,227 @@
+@model IReadOnlyList<CustomerListItem>
+@inject Backyard_Mech.Services.PermissionService IntakePermissions
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = "Customer and Vehicle";
+    ViewData["PageTitle"] = "Customer and Vehicle";
+    ViewData["PageSubtitle"] = "";
+    ViewData["ActiveNav"] = "Customer and Vehicle";
+
+    var customers = Model ?? Array.Empty<CustomerListItem>();
+    var canViewVehicles = await IntakePermissions.HasPermissionAsync(Context.Session.GetString("UserRole"), "Vehicles", "View");
+    var canDeleteCustomers = await IntakePermissions.HasPermissionAsync(Context.Session.GetString("UserRole"), "Customers", "Delete");
+    var activeCustomers = customers.Count(customer => string.Equals(customer.Status, "Active", StringComparison.OrdinalIgnoreCase));
+    var newThisMonth = customers.Count(customer => string.Equals(customer.LastVisit, "No visits", StringComparison.OrdinalIgnoreCase));
+    var totalSpend = customers.Sum(customer => decimal.TryParse(customer.TotalSpent.Replace("$", "").Replace(",", ""), out var value) ? value : 0);
+    var averageSpend = customers.Count == 0 ? 0 : totalSpend / customers.Count;
+    var metrics = new[]
+    {
+        new { Label = "Total Customers", Value = customers.Count.ToString() },
+        new { Label = "Active", Value = activeCustomers.ToString() },
+        new { Label = "New This Month", Value = newThisMonth.ToString() },
+        new { Label = "Avg Spend", Value = averageSpend.ToString("C") }
+    };
+}
+
+<section class="customer-page">
+    <nav class="customer-module-tabs" aria-label="Customer and vehicle sections">
+        <a class="is-active" aria-current="page" asp-action="CustomerVehicle">Customers</a>
+        @if (canViewVehicles) { <a asp-action="VehicleHistory">Vehicle Records</a> }
+    </nav>
+    <div class="customer-metric-grid">
+        @foreach (var metric in metrics)
+        {
+            <article class="customer-metric-card">
+                <span>@metric.Label</span>
+                <strong>@metric.Value</strong>
+            </article>
+        }
+    </div>
+
+    <section class="customer-panel">
+        <div class="customer-toolbar">
+            @if (TempData["OwnerMessage"] is string ownerMessage)
+            {
+                <span class="customer-flash">@ownerMessage</span>
+            }
+            <label class="customer-search-box">
+                <span aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m13 13 4 4"></path></svg></span>
+                <input maxlength="256" data-customer-search data-search-managed type="search" placeholder="Search by name, phone, email, or vehicle..." aria-label="Search customers and vehicles" />
+            </label>
+            <button class="search-button app-search-submit" type="button" data-customer-search-button>Search</button>
+            <button class="add-customer-button" type="button" data-customer-modal="add-customer"><span>+</span> Add Customer</button>
+        </div>
+
+        <div class="customer-table-wrap" role="region" aria-label="Customers" tabindex="0">
+            <table class="customer-table" id="customers-table">
+                <thead>
+                    <tr>
+                        <th>Customer Name</th>
+                        <th>Vehicles</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Last Visit</th>
+                        <th>Total Spent</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var customer in customers)
+                    {
+                        var isActive = string.Equals(customer.Status, "Active", StringComparison.OrdinalIgnoreCase);
+                        var customerSlug = customer.CustomerId.ToString();
+                        <tr data-customer-row
+                            data-search="@($"{customer.Name} {customer.Phone} {customer.Email} {customer.Vehicles} {customer.LastVisit} {customer.TotalSpent} {customer.Status}".ToLowerInvariant())">
+                            <td>
+                                <div class="customer-name-cell">
+                                    <span class="customer-avatar">@customer.Initials</span>
+                                    <strong>@customer.Name</strong>
+                                </div>
+                            </td>
+                            <td>@if(canViewVehicles){<a class="customer-vehicles-button" asp-action="VehicleHistory" asp-route-customerId="@customer.CustomerId">@customer.Vehicles</a>}else{<span class="vehicle-pill">@customer.Vehicles</span>}</td>
+                            <td>@customer.Phone</td>
+                            <td>@customer.Email</td>
+                            <td>@customer.LastVisit</td>
+                            <td class="spent-cell">@customer.TotalSpent</td>
+                            <td><span class="status-pill @(isActive ? "active" : "inactive")">@customer.Status</span></td>
+                            <td>
+                                <div class="customer-actions-cell">
+                                    <a asp-action="CustomerDetails" asp-route-id="@customerSlug">View</a>
+                                    <button type="button"
+                                            data-customer-modal="edit-customer"
+                                            data-customer-id="@customer.CustomerId"
+                                            data-first-name="@customer.FirstName"
+                                            data-last-name="@customer.LastName"
+                                            data-phone="@customer.Phone"
+                                            data-email="@customer.Email"
+                                            data-address="@customer.StreetAddress"
+                                            data-unit-number="@customer.UnitNumber"
+                                            data-street-number="@customer.StreetNumber"
+                                            data-street-name="@customer.StreetName"
+                                            data-street-type="@customer.StreetType"
+                                            data-street-direction="@customer.StreetDirection"
+                                            data-city="@customer.City"
+                                            data-province="@customer.Province"
+                                            data-postal-code="@customer.PostalCode"
+                                            data-notes="@customer.Notes">Edit</button>
+                                    @if (canDeleteCustomers)
+                                    {
+                                        <form asp-action="ArchiveCustomer" method="post" data-confirm="Archive this customer? Their history will be preserved." data-confirm-title="Archive customer" data-confirm-action="Archive">
+                                            @Html.AntiForgeryToken()<input type="hidden" name="RecordType" value="Customer" /><input type="hidden" name="RecordId" value="@customer.CustomerId" />
+                                            <button type="submit">Archive</button>
+                                        </form>
+                                        <form asp-action="SoftDeleteCustomer" method="post" data-confirm="Move this customer to Records Disposition? Their history will be preserved." data-confirm-title="Delete customer" data-confirm-action="Move to disposition">
+                                            @Html.AntiForgeryToken()<input type="hidden" name="RecordType" value="Customer" /><input type="hidden" name="RecordId" value="@customer.CustomerId" />
+                                            <button type="submit">Delete</button>
+                                        </form>
+                                    }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <footer class="customer-table-footer">
+        <span data-customer-page-summary>Showing @(customers.Count == 0 ? "0 of 0" : $"1-{Math.Min(4, customers.Count)} of {customers.Count}") customers</span>
+        <nav class="customer-pagination" aria-label="Customer pagination">
+            <button type="button" data-customer-page="prev">Previous</button>
+            <span data-customer-page-buttons></span>
+            <button type="button" data-customer-page="next">Next</button>
+        </nav>
+    </footer>
+</section>
+</section>
+
+@await Html.PartialAsync("_AddCustomerModal")
+@await Html.PartialAsync("_EditCustomerModal")
+
+@section Scripts {
+    @await Html.PartialAsync("_CustomerModalScripts")
+    <script>
+        (() => {
+            const pageSize = 4;
+            const rows = Array.from(document.querySelectorAll("[data-customer-row]"));
+            const searchInput = document.querySelector("[data-customer-search]");
+            const searchButton = document.querySelector("[data-customer-search-button]");
+            const summary = document.querySelector("[data-customer-page-summary]");
+            const pageButtons = document.querySelector("[data-customer-page-buttons]");
+            const previousButton = document.querySelector("[data-customer-page='prev']");
+            const nextButton = document.querySelector("[data-customer-page='next']");
+            let currentPage = 1;
+
+            if (!searchInput || !summary || !pageButtons || !previousButton || !nextButton) {
+                return;
+            }
+
+            const getFilteredRows = () => {
+                const query = searchInput.value.trim().toLowerCase();
+                return rows.filter(row => !query || (row.dataset.search || "").includes(query));
+            };
+
+            const renderPagination = () => {
+                const filteredRows = getFilteredRows();
+                const totalPages = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+                currentPage = Math.min(currentPage, totalPages);
+
+                const startIndex = (currentPage - 1) * pageSize;
+                const endIndex = startIndex + pageSize;
+                const visibleRows = new Set(filteredRows.slice(startIndex, endIndex));
+
+                rows.forEach(row => {
+                    row.hidden = !visibleRows.has(row);
+                });
+
+                pageButtons.replaceChildren();
+                for (let page = 1; page <= totalPages; page += 1) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.textContent = String(page);
+                    button.classList.toggle("active", page === currentPage);
+                    if (page === currentPage) button.setAttribute("aria-current", "page");
+                    button.addEventListener("click", () => {
+                        currentPage = page;
+                        renderPagination();
+                    });
+                    pageButtons.appendChild(button);
+                }
+
+                previousButton.disabled = currentPage === 1;
+                nextButton.disabled = currentPage === totalPages;
+
+                if (!filteredRows.length) {
+                    summary.textContent = "Showing 0 of 0 customers";
+                    return;
+                }
+
+                const firstItem = startIndex + 1;
+                const lastItem = Math.min(endIndex, filteredRows.length);
+                summary.textContent = `Showing ${firstItem}-${lastItem} of ${filteredRows.length} customers`;
+            };
+
+            searchInput.addEventListener("searchcommit", () => {
+                currentPage = 1;
+                renderPagination();
+            });
+
+            searchButton?.addEventListener("click", () => {
+                currentPage = 1;
+                renderPagination();
+            });
+
+            previousButton.addEventListener("click", () => {
+                currentPage = Math.max(1, currentPage - 1);
+                renderPagination();
+            });
+
+            nextButton.addEventListener("click", () => {
+                currentPage += 1;
+                renderPagination();
+            });
+
+            renderPagination();
+        })();
+    </script>
+}

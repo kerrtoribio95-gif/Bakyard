@@ -1,0 +1,103 @@
+@model EmployeeDetailViewModel
+@{
+    Layout = "_AppLayout";
+    ViewData["Title"] = Model.Name;
+    ViewData["PageTitle"] = Model.Name;
+    ViewData["PageSubtitle"] = $"EMPLOYEES > {Model.Name.ToUpperInvariant()}";
+    ViewData["ActiveNav"] = "User Management";
+    ViewData["ShellClass"] = "users-shell users-reference-shell";
+}
+
+@section BeforePageToolbar {
+    <div class="app-page-back-row">
+        <a class="users-button" asp-controller="Owner" asp-action="Employees" asp-route-view="all">&#8592; User Management</a>
+    </div>
+}
+
+@section TopbarActions {
+    <a class="users-button" asp-controller="Owner" asp-action="EmployeeAvailability" asp-route-id="@Model.EmployeeProfileId">Manage Availability</a>
+    <a class="users-button" asp-controller="Owner" asp-action="EmployeeAccountDetails" asp-route-id="@Model.EmployeeProfileId">Edit Employee</a>
+    <a class="users-icon-button" asp-controller="Owner" asp-action="AuditLogReport" asp-route-employeeProfileId="@Model.EmployeeProfileId" aria-label="View employee activity">Activity Report</a>
+}
+
+<section class="users-reference-page users-employee-detail">
+    <div class="users-reference-left">
+        <article class="users-reference-card users-reference-profile">
+            <header>
+                <span class="users-reference-photo">@Model.Initials</span>
+                <div>
+                    <h2>@Model.Name</h2>
+                    <p>@Model.Role</p>
+                    <small>@Model.Status</small>
+                </div>
+            </header>
+            <ul class="users-reference-contact">
+                <li><span>Tel</span>@Model.Phone</li>
+                <li><span>Mail</span>@Model.Email</li>
+                <li><span>Hire</span>Hired: @Model.HireDate</li>
+                <li><span>ID</span>Emp ID: @Model.EmployeeNumber</li>
+            </ul>
+        </article>
+
+        <article class="users-reference-card users-certifications">
+            <header>
+            <h3>Skills &amp; Qualifications</h3>
+            </header>
+            <ul>
+                @foreach (var certification in Model.Certifications)
+                {
+                    <li><span>Cert</span>@certification</li>
+                }
+                @if (Model.Certifications.Count == 0) { <li>No qualifications recorded.</li> }
+            </ul>
+        </article>
+    </div>
+
+    <div class="users-reference-main">
+        <div class="users-reference-kpis">
+            <article><span>Jobs Completed</span><small>Top Tech</small><strong>@Model.JobsCompleted</strong></article>
+            <article><span>Avg Job Time</span><strong>@Model.AvgJobTime</strong><small>Recorded completed jobs</small></article>
+            <article><span>Rating</span><strong>@Model.Rating</strong><small>@Model.RatingDetail</small></article>
+            <article><span>Scheduled Hours</span><strong>@Model.Utilization</strong><small>@Model.UtilizationDetail</small></article>
+        </div>
+
+        <article class="users-reference-card">
+            <h3>Recent Active Work Orders</h3>
+            <table class="users-reference-table">
+                <thead>
+                    <tr><th>Order #</th><th>Vehicle</th><th>Service</th><th>Hours</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model.RecentWorkOrders)
+                    {
+                        <tr>
+                            <td><strong>@order.OrderNumber</strong></td>
+                            <td>@order.Vehicle</td>
+                            <td>@order.Service</td>
+                            <td>@order.Hours</td>
+                            <td><span class="users-mini-status @order.Tone">@order.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <footer class="users-reference-table-footer">
+                <span>Showing @Model.RecentWorkOrders.Count of @Math.Max(Model.RecentWorkOrders.Count, 42) appointments</span>
+                <nav><button>Previous</button><button class="active">1</button><button>2</button><button>3</button><button>Next</button></nav>
+            </footer>
+        </article>
+
+        <article class="users-reference-card">
+            <header><h3>Shift Schedule (This Week)</h3><a asp-controller="Owner" asp-action="EmployeeAvailability" asp-route-id="@Model.EmployeeProfileId">Edit weekly hours</a></header>
+            <div class="users-week-strip">
+                @foreach (var day in Model.WeekSchedule)
+                {
+                    <div class="@(day.IsOff ? "off" : "")">
+                        <span>@day.Day</span>
+                        <strong>@day.Time</strong>
+                        <small>@day.Detail</small>
+                    </div>
+                }
+            </div>
+        </article>
+    </div>
+</section>
