@@ -24,6 +24,7 @@
 }
 
 <section class="customer-page">
+    <link rel="stylesheet" href="~/css/owner/vehicle-validation.css" asp-append-version="true" />
     <nav class="customer-module-tabs" aria-label="Customer and vehicle sections">
         <a class="is-active" aria-current="page" asp-action="CustomerVehicle">Customers</a>
         @if (canViewVehicles) { <a asp-action="VehicleHistory">Vehicle Records</a> }
@@ -140,6 +141,7 @@
 
 @section Scripts {
     @await Html.PartialAsync("_CustomerModalScripts")
+    <script src="~/js/vehicle-form-validation.js" asp-append-version="true"></script>
     <script>
         (() => {
             const pageSize = 4;

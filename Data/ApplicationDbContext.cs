@@ -171,9 +171,20 @@ namespace Backyard_Mech.Data
                 entity.Property(x => x.CountryCode).HasMaxLength(2).HasDefaultValue("CA");
                 entity.Property(x => x.Notes).HasMaxLength(1000);
             });
-            modelBuilder.Entity<Vehicle>().ToTable("Vehicle");
+            modelBuilder.Entity<Vehicle>(entity => {
+                entity.ToTable("Vehicle");
+                entity.Property(x => x.VIN).HasMaxLength(17);
+                entity.Property(x => x.Make).HasMaxLength(50);
+                entity.Property(x => x.Model).HasMaxLength(50);
+                entity.Property(x => x.LicensePlate).HasMaxLength(10);
+                entity.Property(x => x.Color).HasMaxLength(30);
+                entity.HasIndex(x => x.VIN).IsUnique().HasFilter("[VIN] IS NOT NULL");
+            });
             modelBuilder.Entity<VehicleOwnership>().ToTable("VehicleOwnership");
-            modelBuilder.Entity<VehicleOdometerHistory>().ToTable("VehicleOdometerHistory");
+            modelBuilder.Entity<VehicleOdometerHistory>(entity => {
+                entity.ToTable("VehicleOdometerHistory");
+                entity.Property(x => x.CorrectionReason).HasMaxLength(500);
+            });
             modelBuilder.Entity<Bay>().ToTable("Bay");
             modelBuilder.Entity<BayMaintenanceSchedule>().ToTable("BayMaintenanceSchedule");
             modelBuilder.Entity<Appointment>().ToTable("Appointment");

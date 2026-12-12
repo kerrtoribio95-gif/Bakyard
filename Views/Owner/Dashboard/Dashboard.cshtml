@@ -45,7 +45,7 @@
         <table class="queue-table">
             <thead>
                 <tr>
-                    <th>#</th>
+                    <th>Queue ID</th>
                     <th>Vehicle</th>
                     <th>Customer</th>
                     <th>Service Type</th>
@@ -59,19 +59,19 @@
                 @foreach (var order in Model.ServiceQueue)
                 {
                     <tr data-search="@($"{order.Id} {order.Vehicle} {order.Customer} {order.Service} {order.Mechanic} {order.Status} {order.Priority}")">
-                        <td>@order.Id</td>
-                        <td>@order.Vehicle</td>
-                        <td>@order.Customer</td>
-                        <td>@order.Service</td>
-                        <td>@order.Mechanic</td>
-                        <td><span class="badge @order.StatusTone">@order.Status</span></td>
-                        <td class="@(order.PriorityTone == "danger" ? "priority-danger" : "")">@order.Priority</td>
-                        <td>@order.Time</td>
+                        <td data-label="Queue ID">@order.Id</td>
+                        <td data-label="@order.Id">@order.Vehicle</td>
+                        <td data-label="Customer">@order.Customer</td>
+                        <td data-label="Service Type">@order.Service</td>
+                        <td data-label="Mechanic">@order.Mechanic</td>
+                        <td data-label="Status"><span class="badge @order.StatusTone">@order.Status</span></td>
+                        <td data-label="Priority" class="@(order.PriorityTone == "danger" ? "priority-danger" : "")">@order.Priority</td>
+                        <td data-label="Time">@order.Time</td>
                     </tr>
                 }
                 @if (!Model.ServiceQueue.Any())
                 {
-                    <tr><td colspan="8">No active service queue items.</td></tr>
+                    <tr class="queue-empty"><td colspan="8">No active service queue items.</td></tr>
                 }
             </tbody>
         </table>

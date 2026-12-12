@@ -180,6 +180,8 @@ namespace Backyard_Mech.Models
         public int? VehicleId { get; set; }
         public int? AppointmentId { get; set; }
         public int? Odometer { get; set; }
+        public bool IsCorrection { get; set; }
+        public string? CorrectionReason { get; set; }
         public DateTime RecordedUtc { get; set; }
         public string? RecordedByUserId { get; set; }
         public string? RecordedByName { get; set; }
@@ -620,8 +622,11 @@ namespace Backyard_Mech.Models
         public int PaymentId { get; set; }
         public int? InvoiceId { get; set; }
         public decimal? Amount { get; set; }
+        public decimal? AmountTendered { get; set; }
+        public decimal? ChangeGiven { get; set; }
         public string? PaymentMethod { get; set; }
         public string? ReferenceNumber { get; set; }
+        public string? ReceiptNumber { get; set; }
         public DateTime? PaidUtc { get; set; }
         public string? ReceivedByUserId { get; set; }
         public string? ReceivedByName { get; set; }

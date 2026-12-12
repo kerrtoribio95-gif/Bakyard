@@ -232,12 +232,12 @@ GO
 IF OBJECT_ID(N'dbo.Vehicle', N'U') IS NULL
 CREATE TABLE dbo.Vehicle (
     VehicleId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Vehicle PRIMARY KEY,
-    VIN NVARCHAR(40) NULL,
-    Make NVARCHAR(120) NULL,
-    Model NVARCHAR(120) NULL,
+    VIN NVARCHAR(17) NULL,
+    Make NVARCHAR(50) NULL,
+    Model NVARCHAR(50) NULL,
     Year INT NULL,
-    LicensePlate NVARCHAR(40) NULL,
-    Color NVARCHAR(80) NULL,
+    LicensePlate NVARCHAR(10) NULL,
+    Color NVARCHAR(30) NULL,
     OwnerFullName NVARCHAR(260) NULL,
     Odometer INT NULL,
     CreatedUtc DATETIME2 NOT NULL CONSTRAINT DF_Vehicle_CreatedUtc DEFAULT (SYSUTCDATETIME()),
@@ -247,8 +247,13 @@ CREATE TABLE dbo.Vehicle (
     DeletedUtc DATETIME2 NULL,
     ArchiveReason NVARCHAR(500) NULL,
     DeleteReason NVARCHAR(500) NULL,
-    CONSTRAINT CK_Vehicle_Odometer CHECK (Odometer IS NULL OR Odometer >= 0)
+    CONSTRAINT CK_Vehicle_Odometer CHECK (Odometer IS NULL OR Odometer BETWEEN 0 AND 9999999),
+    CONSTRAINT CK_Vehicle_Year CHECK (Year IS NULL OR Year BETWEEN 1900 AND 9999)
 );
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.Vehicle') AND name = N'IX_Vehicle_VIN')
+    CREATE UNIQUE INDEX IX_Vehicle_VIN ON dbo.Vehicle(VIN) WHERE VIN IS NOT NULL;
 GO
 
 IF OBJECT_ID(N'dbo.Vehicle', N'U') IS NOT NULL
@@ -842,8 +847,11 @@ CREATE TABLE dbo.Payment (
     PaymentId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Payment PRIMARY KEY,
     InvoiceId INT NULL,
     Amount DECIMAL(18,2) NULL,
+    AmountTendered DECIMAL(18,2) NULL,
+    ChangeGiven DECIMAL(18,2) NULL,
     PaymentMethod NVARCHAR(80) NULL,
     ReferenceNumber NVARCHAR(120) NULL,
+    ReceiptNumber NVARCHAR(160) NULL,
     PaidUtc DATETIME2 NULL,
     ReceivedByUserId NVARCHAR(450) NULL,
     ReceivedByName NVARCHAR(256) NULL,
@@ -872,6 +880,8 @@ CREATE TABLE dbo.VehicleOdometerHistory (
     VehicleId INT NULL,
     AppointmentId INT NULL,
     Odometer INT NULL,
+    IsCorrection BIT NOT NULL CONSTRAINT DF_VehicleOdometerHistory_IsCorrection DEFAULT (0),
+    CorrectionReason NVARCHAR(500) NULL,
     RecordedUtc DATETIME2 NOT NULL CONSTRAINT DF_VehicleOdometerHistory_RecordedUtc DEFAULT (SYSUTCDATETIME()),
     RecordedByUserId NVARCHAR(450) NULL,
     RecordedByName NVARCHAR(256) NULL,

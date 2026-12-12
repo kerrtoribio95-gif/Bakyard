@@ -66,29 +66,34 @@ namespace Backyard_Mech.Models
         public VehicleFormModel Vehicle { get; set; } = new();
     }
 
-    public class VehicleFormModel
+    public class VehicleFormModel : IValidatableObject
     {
+        public IEnumerable<ValidationResult> Validate(ValidationContext context) =>
+            Backyard_Mech.Services.VehicleInputRules.Validate(Make, Model, Year, Color, LicensePlate, VIN, Odometer);
+
+        [Range(1, int.MaxValue)]
         public int CustomerId { get; set; }
 
-        [Required, StringLength(100)]
+        [Required, StringLength(50)]
         public string Make { get; set; } = string.Empty;
 
-        [Required, StringLength(100)]
+        [Required, StringLength(50)]
         public string Model { get; set; } = string.Empty;
 
-        [Required, Range(1886, 9999)]
-        public int? Year { get; set; }
+        [Required, RegularExpression("[0-9]{4}")]
+        public string Year { get; set; } = string.Empty;
+        public int? ParsedYear => int.TryParse(Year, out var value) ? value : null;
 
-        [StringLength(50)]
+        [StringLength(30)]
         public string? Color { get; set; }
 
-        [Required, StringLength(40)]
+        [Required, StringLength(10)]
         public string LicensePlate { get; set; } = string.Empty;
 
-        [Range(0, int.MaxValue)]
+        [Range(0, 9999999)]
         public int? Odometer { get; set; }
 
-        [Required, StringLength(40)]
+        [Required, StringLength(17)]
         public string VIN { get; set; } = string.Empty;
     }
 
@@ -432,7 +437,50 @@ namespace Backyard_Mech.Models
     public class CustomerDetailsViewModel
     {
         public Customer Customer { get; set; } = new();
-        public List<Vehicle> Vehicles { get; set; } = new();
+        public List<CustomerVehicleDetailRow> Vehicles { get; set; } = new();
+        public List<CustomerServiceDetailRow> Services { get; set; } = new();
+        public List<CustomerInvoiceDetailRow> Invoices { get; set; } = new();
+        public List<CustomerPaymentDetailRow> Payments { get; set; } = new();
+        public List<AuditLogEntry> Activity { get; set; } = new();
+        public int TotalRegisteredVehicles { get; set; }
+        public int TotalServiceRecords { get; set; }
+        public decimal OutstandingBalance { get; set; }
+        public bool CanEditCustomer { get; set; }
+        public bool CanViewVehicles { get; set; }
+        public bool CanCreateVehicle { get; set; }
+        public bool CanEditVehicle { get; set; }
+        public bool CanViewService { get; set; }
+        public bool CanViewInvoices { get; set; }
+        public bool CanViewActivity { get; set; }
+        public string ActiveTab { get; set; } = "vehicles";
+    }
+
+    public class CustomerVehicleDetailRow
+    {
+        public Vehicle Vehicle { get; set; } = new();
+        public bool IsCurrentOwner { get; set; }
+    }
+
+    public class CustomerServiceDetailRow
+    {
+        public int WorkOrderId { get; set; }
+        public string WorkOrderNumber { get; set; } = string.Empty;
+        public int? VehicleId { get; set; }
+        public DateTime CreatedUtc { get; set; }
+        public string? Status { get; set; }
+    }
+
+    public class CustomerInvoiceDetailRow
+    {
+        public Invoice Invoice { get; set; } = new();
+        public decimal Paid { get; set; }
+        public decimal Balance { get; set; }
+    }
+
+    public class CustomerPaymentDetailRow
+    {
+        public Payment Payment { get; set; } = new();
+        public string InvoiceNumber { get; set; } = string.Empty;
     }
 
     public class EmployeeListItem
@@ -802,6 +850,7 @@ namespace Backyard_Mech.Models
         public string Priority { get; set; } = "Normal";
         public string PriorityTone { get; set; } = "blue";
         public string Expected { get; set; } = string.Empty;
+        public DateTime? ExpectedDateTime { get; set; }
         public int SortOrder { get; set; }
     }
 

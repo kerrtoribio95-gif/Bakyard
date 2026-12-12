@@ -52,9 +52,9 @@ namespace Backyard_Mech.Services
         // Module View opens its navigation pages; other operations retain explicit grants.
         private static readonly HashSet<string> ModulePages = new(StringComparer.OrdinalIgnoreCase)
         {
-            "Dashboard", "ServiceQueue", "CustomerVehicle", "VehicleHistory", "Appointments", "WorkOrderEvidencePhoto",
+            "Dashboard", "ServiceQueue", "CustomerVehicle", "VehicleHistory", "Appointments", "AppointmentMechanicAvailability", "WorkOrderEvidencePhoto",
             "EstimateApprovals", "WorkOrders", "BayManagement", "PartsManagement", "PartsPos", "Suppliers",
-            "ServiceCatalog", "LabourTimeTracking", "QualityControl", "ToolTracking", "InvoiceRegistry",
+            "ServiceCatalog", "LabourTimeTracking", "QualityControl", "ToolTracking", "InvoiceRegistry", "InvoicePaymentReceipt",
             "ArchiveRecords", "RecordsDisposition", "Reports", "Employees", "StaffAccounts", "Settings",
             "SupplierPostalCodeSuggestions"
         };
@@ -156,7 +156,7 @@ namespace Backyard_Mech.Services
                 "ServiceQueue" or "ServiceQueueDetails" => ("Service Queue", "View"),
                 "AssignQueueBay" or "AssignQueueMechanic" or "UpdateQueueStatus" => ("Service Queue", "Edit"),
 
-                "Appointments" => ("Appointments", "View"),
+                "Appointments" or "AppointmentMechanicAvailability" => ("Appointments", "View"),
                 "CreateAppointment" => ("Appointments", "Create"),
                 "EditAppointment" or "CheckInAppointment" => ("Appointments", "Edit"),
                 "CancelAppointment" => ("Appointments", "Edit"),
@@ -208,7 +208,7 @@ namespace Backyard_Mech.Services
                 "EditTool" or "ReturnEquipment" or "StartToolMaintenance" or "CompleteToolMaintenance" => ("Tools", "Edit"),
                 "ArchiveTool" or "SoftDeleteTool" => ("Tools", "Delete"),
 
-                "InvoiceRegistry" or "InvoiceDetails" => ("Invoices", "View"),
+                "InvoiceRegistry" or "InvoiceDetails" or "InvoicePaymentReceipt" => ("Invoices", "View"),
                 "GenerateInvoice" or "RecordPayment" => ("Invoices", "Create"),
                 "ApplyInvoiceAdjustment" or "IssueCreditAdjustment" => ("Invoices", "Edit"),
                 "IssueInvoice" or "AddInvoicePayment" => ("Invoices", "Create"),

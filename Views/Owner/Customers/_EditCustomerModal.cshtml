@@ -12,6 +12,7 @@
         <form class="customer-modal-form" asp-controller="Owner" asp-action="EditCustomer" method="post" data-customer-validated novalidate>
             @Html.AntiForgeryToken()
             <input name="CustomerId" type="hidden" data-edit-customer-field="id" value="0" />
+            @if (ViewData["CustomerDetailsReturnId"] is int returnCustomerId) { <input name="returnCustomerId" type="hidden" value="@returnCustomerId" /> }
             <div class="customer-form-grid">
                 <label>
                     <span data-required-label>First Name</span>
