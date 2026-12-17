@@ -22,6 +22,23 @@ public static class HostedSchemaUpgrade
             """);
 
         await db.Database.ExecuteSqlRawAsync("""
+            IF OBJECT_ID(N'dbo.StripeCheckoutAttempt', N'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.StripeCheckoutAttempt (
+                    StripeCheckoutAttemptId int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                    InvoiceId int NOT NULL,
+                    SessionId nvarchar(255) NULL,
+                    AmountCents bigint NOT NULL,
+                    Status nvarchar(20) NOT NULL,
+                    CreatedUtc datetime2 NOT NULL,
+                    ExpiresUtc datetime2 NULL
+                );
+                CREATE UNIQUE INDEX UX_StripeCheckoutAttempt_SessionId ON dbo.StripeCheckoutAttempt(SessionId) WHERE SessionId IS NOT NULL;
+                CREATE UNIQUE INDEX UX_StripeCheckoutAttempt_PendingInvoice ON dbo.StripeCheckoutAttempt(InvoiceId) WHERE Status = N'Pending';
+            END;
+            """);
+
+        await db.Database.ExecuteSqlRawAsync("""
             IF OBJECT_ID(N'dbo.VehicleOdometerHistory', N'U') IS NULL
                 THROW 50001, 'The VehicleOdometerHistory table is missing. Restore the prepared database before starting the app.', 1;
 
